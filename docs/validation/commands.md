@@ -2,6 +2,17 @@
 
 저장소 루트에서 시작하는 Windows PowerShell 기준이다. 프론트 설정에 사용한 환경은 Node.js 24와 npm 11이다.
 
+### AI 코드 변경 필수 검사
+
+저장소 루트에서 변경한 앱의 명령을 실행한다. 두 앱 또는 공통 검사 절차를 바꿨다면 둘 다 실행한다.
+
+```powershell
+npm.cmd --prefix front run check
+npm.cmd --prefix back run check
+```
+
+각 명령은 파일 쓰기 없이 ESLint와 Prettier를 차례로 검사한다. 새 체크아웃에서는 먼저 해당 앱에서 `npm.cmd ci`를 실행한다. GitHub Actions도 push와 PR마다 두 앱에서 같은 검사를 실행한다.
+
 ### 프론트엔드
 
 ```powershell
