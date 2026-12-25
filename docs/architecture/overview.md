@@ -1,16 +1,12 @@
 # 프로젝트 구조
 
-| 위치 | 현재 책임 |
+| 위치 | 역할 |
 | --- | --- |
-| `front/src/main.tsx`, `App.tsx` | React 진입점과 한국어 악기·보컬 워밍업 화면 |
-| `front/vite.config.ts`, `public/` | 배포용 매니페스트, 서비스 워커 생성, 아이콘. 배포 기준 경로는 도메인 루트(`/`) |
-| `back/src/main.ts`, `app.controller.ts` | NestJS 진입점과 기본 `GET /`. 기본 포트는 3000 |
-| `docs/` | 작업 계획, 설계 결정, 재현 가능한 검사와 평가 입력 |
+| `front/src/App.tsx` | 현재 사용자 확인, 홈·연습·피드백·레슨·기록 탐색과 서버 집계 스냅샷 |
+| `front/src/Recorder.tsx`, `Player.tsx` | 마이크 단독 캡처, MR 재생 시점 측정, 원본과 MR 동기 재생 |
+| `front/src/device.ts`, `sync.ts` | 사용자별 IndexedDB, 버전별 MR, 기기 저장 후 업로드 및 재시도 |
+| `back/src/library.controller.ts`, `recordings.controller.ts` | 서울 날짜 집계·설정, 카탈로그, 업로드 멱등성, 개인 오디오 Range 응답 |
+| `back/db/`, `back/media/` | PostgreSQL 마이그레이션·시드와 버전별 클릭 트랙 |
+| `compose.yaml` | PostgreSQL, Nest API, nginx 배포용 PWA |
 
-### 연습 세션의 예정 흐름
-
-1. 사용자가 악기 또는 보컬 과제를 고르고 녹음 시작을 누르면 프론트에서 마이크 권한을 요청한다.
-2. 녹음 종료 시 트랙을 해제한다. 분석 요청에는 과제와 오디오 형식을 함께 전달한다.
-3. 백엔드가 분석 결과를 같은 연습 세션에 연결한다. 프론트는 관찰된 구간과 다음 연습 방법을 보여준다.
-
-현재 프론트는 백엔드 호출 없이 실행된다. 녹음 형식, 분석 API, 모델 제공자와 오디오 보관 기간은 연동 작업에서 결정한다. 첫 온라인 방문으로 서비스 워커가 활성화되면 정적 연습 화면을 오프라인에서 다시 열 수 있다.
+기기 녹음 시도 하나에 clientRecordingId 하나를 부여한다. 기기 저장 완료 후 피드백 화면을 열고 서버 등록을 별도로 시도한다. 평가가 없는 기록도 재생과 연습 집계에 사용한다. [실행·검증 안내](../../README.md) · [API 명세](https://app.notion.com/p/44143ebfd31981f09e93e41de1a6620b)
