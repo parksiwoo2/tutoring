@@ -1,48 +1,36 @@
 require('dotenv/config');
-const { Pool } = require('pg');
-const fs = require('node:fs/promises');
-const path = require('node:path');
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-async function main() {
-  const client = await pool.connect();
-  const dir = path.join(__dirname, '../db');
+const { DataSource, MigrationExecutor } = require('typeorm');
+const { readFile } = require('node:fs/promises');
+const { join } = require('node:path');
+
+async function main(command) {
+  if (!['seed', 'migrate'].includes(command))
+    throw new Error('Expected migrate or seed');
+  const source = new DataSource({
+    type: 'postgres',
+    url: process.env.DATABASE_URL,
+    migrations: [join(__dirname, 'migrations/*.cjs').replaceAll('\\', '/')],
+  });
+  await source.initialize();
   try {
-    await client.query('BEGIN');
-    await client.query('SELECT pg_advisory_xact_lock(709921)');
-    if (process.argv[2] === 'seed') {
-      await client.query(await fs.readFile(path.join(dir, 'seed.sql'), 'utf8'));
-    } else {
-      await client.query(
-        'CREATE TABLE IF NOT EXISTS schema_migrations(name text PRIMARY KEY, applied_at timestamptz DEFAULT now())',
-      );
-      for (const name of (await fs.readdir(dir))
-        .filter((name) => /^\d+.*\.sql$/.test(name))
-        .sort()) {
-        if (
-          (
-            await client.query(
-              'SELECT 1 FROM schema_migrations WHERE name=$1',
-              [name],
-            )
-          ).rowCount
-        )
-          continue;
-        await client.query(await fs.readFile(path.join(dir, name), 'utf8'));
-        await client.query('INSERT INTO schema_migrations(name) VALUES($1)', [
-          name,
-        ]);
+    await source.transaction(async (manager) => {
+      // Share the legacy runner's lock, including during the history handoff.
+      await manager.query('SELECT pg_advisory_xact_lock(709921)');
+      if (command === 'seed') {
+        await manager.query(
+          await readFile(join(__dirname, '../db/seed.sql'), 'utf8'),
+        );
+        return;
       }
-    }
-    await client.query('COMMIT');
-  } catch (e) {
-    await client.query('ROLLBACK');
-    throw e;
+      const executor = new MigrationExecutor(source, manager.queryRunner);
+      await executor.executePendingMigrations();
+    });
   } finally {
-    client.release();
-    await pool.end();
+    await source.destroy();
   }
 }
-main().catch((e) => {
-  console.error(e.message);
+
+main(process.argv[2]).catch((error) => {
+  console.error(error.message);
   process.exitCode = 1;
 });
