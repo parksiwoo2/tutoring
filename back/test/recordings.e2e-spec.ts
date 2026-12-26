@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { AppModule } from '../src/app.module';
-import { Database } from '../src/database';
+import { DataSource } from 'typeorm';
 
 describe('PostgreSQL recording contract', () => {
-  let app: INestApplication<App>, db: Database, dir: string, bytes: Buffer;
+  let app: INestApplication<App>, db: DataSource, dir: string, bytes: Buffer;
   const owner = 'test-' + randomUUID(),
     song = 'test-' + randomUUID(),
     key = randomUUID();
@@ -40,19 +40,20 @@ describe('PostgreSQL recording contract', () => {
       await Test.createTestingModule({ imports: [AppModule] }).compile()
     ).createNestApplication();
     await app.init();
-    db = app.get(Database);
-    await db.rows("INSERT INTO songs VALUES($1,'검증','Cue','v1')", [song]);
-    await db.rows(
+    db = app.get(DataSource);
+    await db.query("INSERT INTO songs VALUES($1,'검증','Cue','v1')", [song]);
+    await db.query(
       "INSERT INTO tracks VALUES($1,'v1','click-v1.wav',8000),($1,'v2','click-v1.wav',8000)",
       [song],
     );
   });
   afterAll(async () => {
     if (db) {
-      await db.rows('DELETE FROM recordings WHERE user_id=$1', [owner]);
-      await db.rows('DELETE FROM users WHERE id=$1', [owner]);
-      await db.rows('DELETE FROM tracks WHERE song_id=$1', [song]);
-      await db.rows('DELETE FROM songs WHERE id=$1', [song]);
+      await db.query('DELETE FROM recordings WHERE user_id=$1', [owner]);
+      await db.query('DELETE FROM completions WHERE user_id=$1', [owner]);
+      await db.query('DELETE FROM users WHERE id=$1', [owner]);
+      await db.query('DELETE FROM tracks WHERE song_id=$1', [song]);
+      await db.query('DELETE FROM songs WHERE id=$1', [song]);
     }
     await app?.close();
     if (dir) await rm(dir, { recursive: true, force: true });
@@ -97,13 +98,40 @@ describe('PostgreSQL recording contract', () => {
     await post(key, yesterday, 999).expect(409);
     expect(await readdir(dir)).toEqual([first.id]);
     const http = request(app.getHttpServer());
+    const catalog = await http
+      .get('/api/songs?q=' + encodeURIComponent('검증'))
+      .expect(200);
+    expect((catalog.body as { items: unknown[] }).items).toContainEqual(
+      expect.objectContaining({
+        id: song,
+        backingTrackVersion: 'v1',
+        durationMs: 8000,
+      }),
+    );
+    const lessons = await http.get('/api/lessons?mode=vocal').expect(200);
+    expect((lessons.body as { items: unknown[] }).items).toContainEqual(
+      expect.objectContaining({
+        id: 'breath',
+        mode: 'vocal',
+        completed: false,
+      }),
+    );
+    await http
+      .put('/api/lessons/breath/completion')
+      .send({ completed: true })
+      .expect(200, { completed: true });
+    const detail = await http.get('/api/lessons/breath').expect(200);
+    expect(detail.body).toMatchObject({ completed: true });
+    expect((detail.body as { steps: string[] }).steps.length).toBeGreaterThan(
+      0,
+    );
     await http
       .get('/api/home')
       .expect(200)
       .expect((r) =>
         expect(r.body).toMatchObject({ todayPracticeMs: 0, latestScore: null }),
       );
-    await db.rows("UPDATE songs SET current_version='v2' WHERE id=$1", [song]);
+    await db.query("UPDATE songs SET current_version='v2' WHERE id=$1", [song]);
     await http
       .get('/api/songs/' + song)
       .expect((r) =>
@@ -141,7 +169,7 @@ describe('PostgreSQL recording contract', () => {
         latestScore: null,
       }),
     );
-    await db.rows(
+    await db.query(
       "UPDATE evaluations SET status='completed',score=0,feedback=$2 WHERE recording_id=$1",
       [second.id, { summary: 'test', strengths: [], improvements: [] }],
     );

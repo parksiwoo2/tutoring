@@ -5,7 +5,7 @@
 | `front/src/App.tsx` | 현재 사용자 확인, 홈·연습·피드백·레슨·기록 탐색과 서버 집계 스냅샷 |
 | `front/src/Recorder.tsx`, `Player.tsx` | 마이크 단독 캡처, MR 재생 시점 측정, 원본과 MR 동기 재생 |
 | `front/src/device.ts`, `sync.ts` | 사용자별 IndexedDB, 버전별 MR, 기기 저장 후 업로드 및 재시도 |
-| `back/src/library.controller.ts`, `recordings.controller.ts` | 서울 날짜 집계·설정, 카탈로그, 업로드 멱등성, 개인 오디오 Range 응답 |
+| `back/src/{home,users,songs,lessons,recordings}/` | 서울 날짜 집계·설정, 카탈로그, 업로드 멱등성, 개인 오디오 Range 응답 |
 | `back/db/`, `back/media/` | PostgreSQL 마이그레이션·시드와 버전별 클릭 트랙 |
 | `compose.yaml` | PostgreSQL, Nest API, nginx 배포용 PWA |
 

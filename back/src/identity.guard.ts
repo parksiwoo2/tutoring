@@ -5,11 +5,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { CurrentUser } from './database';
+import { UsersService } from './users/users.service';
 // Prevent a queued upload from crossing a session change between /me and POST.
 @Injectable()
 export class IdentityGuard implements CanActivate {
-  constructor(private user: CurrentUser) {}
+  constructor(private user: UsersService) {}
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest<Request>();
     const expected = req.get('X-Expected-User');

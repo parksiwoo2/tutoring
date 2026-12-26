@@ -1,20 +1,32 @@
-import { APP_GUARD } from '@nestjs/core';
-import { IdentityGuard } from './identity.guard';
+import 'dotenv/config';
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { IdentityGuard } from './identity.guard';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { Database, CurrentUser } from './database';
-import { AudioStore, LocalAudioStore } from './audio-store';
-import { LibraryController } from './library.controller';
-import { RecordingsController } from './recordings.controller';
+import { UsersModule } from './users/users.module';
+import { HomeModule } from './home/home.module';
+import { RecordingsModule } from './recordings/recordings.module';
+import { LessonsModule } from './lessons/lessons.module';
+import { SongsModule } from './songs/songs.module';
 @Module({
-  controllers: [AppController, LibraryController, RecordingsController],
-  providers: [
-    { provide: APP_GUARD, useClass: IdentityGuard },
-    AppService,
-    Database,
-    CurrentUser,
-    { provide: AudioStore, useClass: LocalAudioStore },
+  imports: [
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      url: process.env.DATABASE_URL,
+      autoLoadEntities: true,
+      synchronize: false,
+      migrationsRun: false,
+      installExtensions: false,
+    }),
+    UsersModule,
+    SongsModule,
+    HomeModule,
+    RecordingsModule,
+    LessonsModule,
   ],
+  controllers: [AppController],
+  providers: [AppService, { provide: APP_GUARD, useClass: IdentityGuard }],
 })
 export class AppModule {}

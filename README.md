@@ -79,8 +79,8 @@ node scripts/offline.mjs
 
 ## 데이터와 다음 연동 지점
 
-- 서버의 현재 사용자 결정은 `back/src/database.ts`의 `CurrentUser`에 있다. 로컬 개발에서는 DEV_USER_ID를 주입하며 NODE_ENV=production에서는 개발 사용자를 거부한다. 실서비스 배포 전 여기에 세션 또는 토큰 인증을 연결한다. 프론트의 X-Expected-User는 계정 변경 감지용이다.
-- 녹음 원본은 앱 환경·사용자별 IndexedDB에 먼저 저장한다. 서버 시도별 유일 키와 내용 지문으로 재전송을 처리한다. 개발 서버의 파일 어댑터는 `back/src/audio-store.ts`의 AudioStore이며 미디어·DB를 함께 백업한다. 서버 시작 시 커밋되지 않은 원본을 정리하고, 동일 키 재전송 시 누락된 파일을 복구한다.
+- 서버의 현재 사용자 결정은 `back/src/users/users.service.ts`의 `UsersService.id()`에 있다. 로컬 개발에서는 DEV_USER_ID를 주입하며 NODE_ENV=production에서는 개발 사용자를 거부한다. 실서비스 배포 전 여기에 세션 또는 토큰 인증을 연결한다. 프론트의 X-Expected-User는 계정 변경 감지용이다.
+- 녹음 원본은 앱 환경·사용자별 IndexedDB에 먼저 저장한다. 서버 시도별 유일 키와 내용 지문으로 재전송을 처리한다. 개발 서버의 파일 어댑터는 `back/src/recordings/audio-store.ts`의 AudioStore이며 미디어·DB를 함께 백업한다. 서버 시작 시 커밋되지 않은 원본을 정리하고, 동일 키 재전송 시 누락된 파일을 복구한다.
 - 마이크 원본은 마이크 채널만 포함한다. 이어폰을 권장한다. 녹음 중 반주 시작 시각을 오디오 출력 시계와 녹음 시작 시계의 차로 기록한다. 이 값은 Bluetooth 기기 자체의 하드웨어 지연 보정값이 아니다.
 - MR을 추가할 때 사용 권한이 있는 파일을 MR_DIR 아래 **새 파일명**으로 두고, 한 DB 트랜잭션에서 tracks에 새 버전을 추가하고 songs.current_version을 교체한다. 이전 버전 파일은 과거 녹음 재생에 사용한다.
 - 평가는 독립된 evaluations 행이다. 향후 평가기는 녹음 소유자·모드·원본·MR 버전·offset을 읽고 status를 전이한다. 완료 시 score와 feedback을 한 트랜잭션에서 함께 기록한다. 현재 버전은 AI 호출이나 작업 큐를 실행하지 않는다.

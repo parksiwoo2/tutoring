@@ -1,38 +1,33 @@
 import {
   BadRequestException,
-  Body,
   ConflictException,
-  Controller,
-  Get,
-  Header,
+  Injectable,
   NotFoundException,
   OnApplicationBootstrap,
-  Param,
-  Post,
-  Res,
-  UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { DataSource } from 'typeorm';
+import { UsersService } from '../users/users.service';
+import { Recording } from './entities/recording.entity';
+import { Evaluation } from './entities/evaluation.entity';
+import { Track } from '../songs/entities/track.entity';
+import { CreateRecordingDto } from './dto/create-recording.dto';
+import { trackUrl } from '../songs/track-url';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Response } from 'express';
-import { Database, CurrentUser } from './database';
 import { AudioStore, inspectAudio } from './audio-store';
-import { trackUrl } from './library.controller';
-
 const fields = `r.id,client_id AS "clientRecordingId",song_id AS "songId",s.title AS "songTitle",r.mode,instrument AS "instrumentName",recorded_at AS "recordedAt",created_at AS "createdAt",duration_ms AS "durationMs",e.status AS "evaluationStatus",e.score`;
 const joined =
   ' FROM recordings r JOIN songs s ON s.id=r.song_id JOIN evaluations e ON e.recording_id=r.id WHERE r.user_id=$1 ';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-function value(body: Record<string, unknown>, key: string) {
+function value(body: CreateRecordingDto, key: keyof CreateRecordingDto) {
   const v = body[key];
   if (typeof v !== 'string' || !v.trim() || v.length > 250)
     throw new BadRequestException(key + ' 값이 필요합니다.');
   return v.trim();
 }
 function integer(
-  body: Record<string, unknown>,
-  key: string,
+  body: CreateRecordingDto,
+  key: keyof CreateRecordingDto,
   min: number,
   max: number,
 ) {
@@ -42,29 +37,25 @@ function integer(
     throw new BadRequestException(key + ' 범위를 확인하세요.');
   return n;
 }
-@Controller('api/recordings')
-export class RecordingsController implements OnApplicationBootstrap {
+@Injectable()
+export class RecordingsService implements OnApplicationBootstrap {
   constructor(
-    private db: Database,
-    private user: CurrentUser,
+    private db: DataSource,
+    private user: UsersService,
     private files: AudioStore,
   ) {}
   async onApplicationBootstrap() {
     await this.db.transaction(async (tx) => {
       await tx.query('SELECT pg_advisory_xact_lock(291011)');
       for (const id of await this.files.keys()) {
-        if (
-          uuid.test(id) &&
-          !(await tx.query('SELECT id FROM recordings WHERE id=$1', [id]))
-            .rowCount
-        )
+        if (uuid.test(id) && !(await tx.existsBy(Recording, { id })))
           await this.files.remove(id);
       }
     });
   }
-  @Get() @Header('Cache-Control', 'private, no-store') async list() {
+  async list() {
     return {
-      items: await this.db.rows(
+      items: await this.db.query<Record<string, unknown>[]>(
         'SELECT ' +
           fields +
           joined +
@@ -73,14 +64,14 @@ export class RecordingsController implements OnApplicationBootstrap {
       ),
     };
   }
-  @Get(':id') @Header('Cache-Control', 'private, no-store') async detail(
-    @Param('id') id: string,
-  ) {
+  async detail(id: string) {
     if (!uuid.test(id)) throw new NotFoundException();
-    const [row] = await this.db.rows<{
-      songId: string;
-      backingTrackVersion: string;
-    }>(
+    const [row] = await this.db.query<
+      {
+        songId: string;
+        backingTrackVersion: string;
+      }[]
+    >(
       'SELECT ' +
         fields +
         ',version AS "backingTrackVersion",offset_ms AS "mrStartOffsetMs",e.feedback' +
@@ -95,31 +86,16 @@ export class RecordingsController implements OnApplicationBootstrap {
       backingTrackUrl: trackUrl(row.songId, row.backingTrackVersion),
     };
   }
-  @Get(':id/audio') async audio(@Param('id') id: string, @Res() res: Response) {
+  async audio(id: string, res: Response) {
     if (!uuid.test(id)) throw new NotFoundException();
-    const [r] = await this.db.rows<{ mime: string }>(
-      'SELECT mime FROM recordings WHERE user_id=$1 AND id=$2',
-      [await this.user.id(), id],
-    );
+    const r = await this.db
+      .getRepository(Recording)
+      .findOneBy({ id, userId: await this.user.id() });
     if (!r) throw new NotFoundException();
     res.set({ 'Content-Type': r.mime, 'Cache-Control': 'private, no-store' });
     this.files.send(id, res);
   }
-  @Post()
-  @UseInterceptors(
-    FileInterceptor('audio', {
-      limits: {
-        fileSize: 32 * 1024 * 1024,
-        files: 1,
-        fields: 9,
-        fieldSize: 1024,
-      },
-    }),
-  )
-  async save(
-    @UploadedFile() file: Express.Multer.File | undefined,
-    @Body() body: Record<string, unknown>,
-  ) {
+  async save(file: Express.Multer.File | undefined, body: CreateRecordingDto) {
     const owner = await this.user.id();
     if (!file?.size) throw new BadRequestException('녹음 파일이 필요합니다.');
     const client = value(body, 'clientRecordingId'),
@@ -162,12 +138,10 @@ export class RecordingsController implements OnApplicationBootstrap {
       await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
         JSON.stringify([owner, client]),
       ]);
-      const [old] = (
-        await tx.query<{ id: string; fingerprint: string }>(
-          'SELECT id,fingerprint FROM recordings WHERE user_id=$1 AND client_id=$2',
-          [owner, client],
-        )
-      ).rows;
+      const old = await tx.findOneBy(Recording, {
+        userId: owner,
+        clientId: client,
+      });
       if (old) {
         if (old.fingerprint !== fingerprint)
           throw new ConflictException(
@@ -177,33 +151,23 @@ export class RecordingsController implements OnApplicationBootstrap {
           await this.files.put(old.id, file.buffer);
         return { id: old.id, clientRecordingId: client };
       }
-      if (
-        !(
-          await tx.query(
-            'SELECT 1 FROM tracks WHERE song_id=$1 AND version=$2',
-            [song, version],
-          )
-        ).rowCount
-      )
+      if (!(await tx.existsBy(Track, { songId: song, version })))
         throw new BadRequestException('곡 또는 MR 버전이 없습니다.');
-      await tx.query(
-        'INSERT INTO recordings(id,user_id,client_id,song_id,version,mode,instrument,recorded_at,duration_ms,offset_ms,mime,fingerprint) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
-        [
-          id,
-          owner,
-          client,
-          song,
-          version,
-          mode,
-          instrument,
-          recorded,
-          duration,
-          offset,
-          mime,
-          fingerprint,
-        ],
-      );
-      await tx.query('INSERT INTO evaluations(recording_id) VALUES($1)', [id]);
+      await tx.insert(Recording, {
+        id,
+        userId: owner,
+        clientId: client,
+        songId: song,
+        version,
+        mode,
+        instrument,
+        recordedAt: new Date(recorded),
+        durationMs: duration,
+        offsetMs: offset,
+        mime,
+        fingerprint,
+      });
+      await tx.insert(Evaluation, { recordingId: id });
       try {
         await this.files.put(id, file.buffer);
       } catch (error) {
