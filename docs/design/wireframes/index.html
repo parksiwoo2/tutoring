@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cue — 보컬 튜터링 앱 디자인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="lucide.min.js"></script>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<main class="page">
+  <header class="intro">
+    <div class="eyebrow"><i aria-hidden="true"></i>Cue · Vocal Tutor PWA</div>
+    <h1>MR 깔고 부르고, 바로 피드백 받는 보컬 연습 앱</h1>
+    <p>흰 연습실과 어두운 무대, 두 가지 모드로 나눴어요. 노래방 화면은 가사와 음정이 잘 보이도록 어둡게, 나머지는 밝고 차분하게. 가운데의 빨간 버튼은 앱 전체에서 ‘녹음’을 뜻합니다.</p>
+  </header>
+
+  <nav class="chips" aria-label="화면 이동">
+    <button class="chip" aria-pressed="true" data-go="s-home">홈</button>
+    <button class="chip" aria-pressed="false" data-go="s-sing">노래방</button>
+    <button class="chip" aria-pressed="false" data-go="s-fb">피드백</button>
+    <button class="chip" aria-pressed="false" data-go="s-lesson">레슨</button>
+  </nav>
+
+  <div class="rail" id="rail">
+    <!-- HOME -->
+    <section class="slot" id="s-home" aria-label="홈 화면">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow">
+            <div><div class="sub">12월 24일 목요일</div><div class="h-title">지윤님, 목 풀 시간이에요</div></div>
+            <button class="iconbtn" aria-label="알림"><i data-lucide="bell"></i></button>
+          </div>
+
+          <div class="hero-card">
+            <div class="tag">TODAY · 18분 코스</div>
+            <h3>고음에서 소리가 얇아지는 구간, 오늘은 믹스보이스로 잡아봐요</h3>
+            <div class="steps" aria-label="3단계 중 1단계 완료"><span class="d"></span><span></span><span></span></div>
+            <p>워밍업 → 스케일 연습 → ‘여름의 끝에서’ 후렴 녹음</p>
+            <button class="btn rec"><i data-lucide="play"></i>이어서 하기</button>
+          </div>
+
+          <div class="card">
+            <div class="sec-t">내 음역대 <a href="#">다시 측정</a></div>
+            <div class="kbd" id="kbd-home" aria-label="음역 A2에서 E4, 편한 음역 C3에서 C4"></div>
+            <div class="legend"><span><i style="background:var(--gold)"></i>낼 수 있는 음</span><span><i style="background:var(--rec)"></i>편하게 나는 음</span></div>
+          </div>
+
+          <div class="sec-t">최근 부른 곡 <a href="#">전체 보기</a></div>
+          <div class="song"><div class="cover" style="background:var(--gold)">SUM</div><div class="meta"><b>여름의 끝에서</b><span>한서우 · 키 -2 · 어제</span></div><span class="score-pill">82</span></div>
+          <div class="song"><div class="cover" style="background:var(--ink);color:var(--paper)">NGT</div><div class="meta"><b>밤의 정류장</b><span>오로라 밴드 · 원키 · 3일 전</span></div><span class="score-pill">74</span></div>
+          <div class="song"><div class="cover" style="background:var(--paper);border:1px solid var(--line)">RAN</div><div class="meta"><b>비가 오는 쪽으로</b><span>최다온 · 키 +1 · 지난주</span></div><span class="score-pill">69</span></div>
+        </div>
+        <nav class="tabbar" aria-label="하단 탭">
+          <button class="tab on"><i data-lucide="house"></i>홈</button>
+          <button class="tab"><i data-lucide="graduation-cap"></i>레슨</button>
+          <button class="tab sing"><span class="k"><i data-lucide="mic"></i></span>노래방</button>
+          <button class="tab"><i data-lucide="audio-lines"></i>기록</button>
+          <button class="tab"><i data-lucide="user"></i>마이</button>
+        </nav>
+      </div>
+      <p class="slot-cap"><b>홈</b>오늘의 코스 하나에 집중. 음역대는 건반으로 보여줘서 키 조절의 기준이 돼요.</p>
+    </section>
+
+    <!-- KARAOKE -->
+    <section class="slot" id="s-sing" aria-label="노래방 화면">
+      <div class="phone stage">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow">
+            <button class="iconbtn" aria-label="뒤로"><i data-lucide="chevron-down"></i></button>
+            <div style="text-align:center"><div style="font-weight:700;font-size:15px">여름의 끝에서</div><div class="sub">한서우 · MR</div></div>
+            <button class="iconbtn" aria-label="이어폰 설정"><i data-lucide="headphones"></i></button>
+          </div>
+
+          <div class="lane-wrap">
+            <canvas id="lane" aria-label="음정 가이드: 노란 막대는 목표 음, 빨간 선은 내 목소리"></canvas>
+            <div class="lane-hud"><span>목표 <span class="note" id="hud-note">E4</span></span><span id="hud-cents">±0 cent</span></div>
+          </div>
+
+          <div class="lyrics" aria-live="polite">
+            <div class="now" id="ly-now">…</div>
+            <div class="next" id="ly-next">…</div>
+          </div>
+
+          <div class="progress"><span id="t-cur">0:00</span><div class="bar"><i id="t-bar"></i></div><span>3:42</span></div>
+
+          <div class="ctrls">
+            <div class="ctrl"><label for="key-o">키</label><div class="stepper"><button aria-label="키 내리기" data-k="-1"><i data-lucide="minus"></i></button><output id="key-o">-2</output><button aria-label="키 올리기" data-k="1"><i data-lucide="plus"></i></button></div></div>
+            <div class="ctrl"><label for="tempo-o">템포</label><div class="stepper"><button aria-label="템포 내리기" data-t="-5"><i data-lucide="minus"></i></button><output id="tempo-o">100%</output><button aria-label="템포 올리기" data-t="5"><i data-lucide="plus"></i></button></div></div>
+            <div class="ctrl"><label for="mrv">MR 볼륨</label><input id="mrv" type="range" min="0" max="100" value="70" /></div>
+            <div class="ctrl" style="justify-content:center"><div class="toggle"><span id="gv-l">가이드 보컬</span><button class="sw" role="switch" aria-checked="true" aria-labelledby="gv-l" id="gv"></button></div></div>
+          </div>
+
+          <div class="rec-state" id="rec-state"><i></i><span id="rec-txt">대기 중 · 이어폰 연결됨</span><span class="meter" aria-hidden="true" id="meter"><span></span><span></span><span></span><span></span><span></span></span></div>
+
+          <div class="deck">
+            <div class="side"><button class="iconbtn" aria-label="처음부터"><i data-lucide="rotate-ccw"></i></button>처음부터</div>
+            <button class="recbtn" id="recbtn" aria-pressed="false" aria-label="녹음 시작"><i></i></button>
+            <div class="side"><button class="iconbtn" aria-label="구간 반복"><i data-lucide="repeat"></i></button>구간반복</div>
+          </div>
+        </div>
+      </div>
+      <p class="slot-cap"><b>노래방</b>빨간 버튼을 눌러보세요. 노란 막대(목표 음)를 빨간 선(내 목소리)이 따라가는 피치 레인이 이 앱의 얼굴이에요.</p>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section class="slot" id="s-fb" aria-label="피드백 화면">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow">
+            <button class="iconbtn" aria-label="닫기"><i data-lucide="x"></i></button>
+            <div style="font-weight:700;font-size:15px">녹음 피드백</div>
+            <button class="iconbtn" aria-label="공유"><i data-lucide="share"></i></button>
+          </div>
+
+          <div class="score-row">
+            <div class="ring" aria-label="종합 82점">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--rec)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="47.5"/></svg>
+              <b>82<small>종합</small></b>
+            </div>
+            <div class="verdict">
+              <h3>음정은 안정적이에요. 후렴 고음 진입만 다듬으면 돼요.</h3>
+              <div class="delta">지난 녹음 대비 <b>+6</b></div>
+            </div>
+          </div>
+
+          <div class="metrics" aria-label="항목별 점수">
+            <div class="metric"><span>음정</span><div class="bar"><i style="width:88%"></i></div><span class="v">88</span></div>
+            <div class="metric"><span>박자</span><div class="bar"><i style="width:91%"></i></div><span class="v">91</span></div>
+            <div class="metric low"><span>호흡</span><div class="bar"><i style="width:64%"></i></div><span class="v">64</span></div>
+            <div class="metric"><span>발성 안정</span><div class="bar"><i style="width:79%"></i></div><span class="v">79</span></div>
+          </div>
+
+          <div class="chart">
+            <div class="sec-t" style="font-size:13px">음정 비교 <span class="sub mono">후렴 1:18–1:32</span></div>
+            <svg id="cmp" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="목표 음정과 내 음정 비교 그래프, 1분 24초 부근에서 음이 낮아짐"></svg>
+            <div class="legend"><span><i style="background:var(--gold)"></i>목표</span><span><i style="background:var(--ink)"></i>내 목소리</span><span><i style="background:var(--rec)"></i>벗어난 구간</span></div>
+          </div>
+
+          <div>
+            <div class="sec-t" style="margin-bottom:4px">코치 노트</div>
+            <div class="moment"><button class="ts" aria-label="1분 24초 구간 듣기"><i data-lucide="play"></i>1:24</button><div class="txt"><b>고음 진입이 반음 낮아요</b><q>멀어지는</q>의 ‘어’에서 E4를 D#4로 시작해요. 앞 음절에서 미리 입을 세로로 열어두세요.</div></div>
+            <div class="moment"><button class="ts" aria-label="2분 02초 구간 듣기"><i data-lucide="play"></i>2:02</button><div class="txt"><b>프레이즈 끝에서 숨이 모자라요</b><q>너를 불러</q> 뒤 음이 흔들려요. 2:00 쉼표에서 짧게 한 번 더 들이마셔요.</div></div>
+            <div class="moment"><button class="ts" aria-label="0분 41초 구간 듣기"><i data-lucide="play"></i>0:41</button><div class="txt"><b>벌스 표현 좋아요</b>여린 소리에서도 음정이 ±10cent 안에 머물렀어요.</div></div>
+          </div>
+
+          <div class="tip-card">
+            <div class="ic"><i data-lucide="wind"></i></div>
+            <div class="meta"><b>추천 연습 · 립트릴 롱톤</b><span>호흡 64점 보완 · 4분</span></div>
+            <button class="iconbtn" aria-label="연습 시작" style="background:var(--ink);color:var(--paper)"><i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn light"><i data-lucide="headphones"></i>내 녹음 듣기</button>
+            <button class="btn ink"><i data-lucide="mic"></i>다시 부르기</button>
+          </div>
+        </div>
+        <nav class="tabbar" aria-label="하단 탭">
+          <button class="tab"><i data-lucide="house"></i>홈</button>
+          <button class="tab"><i data-lucide="graduation-cap"></i>레슨</button>
+          <button class="tab sing"><span class="k"><i data-lucide="mic"></i></span>노래방</button>
+          <button class="tab on"><i data-lucide="audio-lines"></i>기록</button>
+          <button class="tab"><i data-lucide="user"></i>마이</button>
+        </nav>
+      </div>
+      <p class="slot-cap"><b>피드백</b>점수보다 ‘어디서, 왜, 어떻게’가 먼저. 타임스탬프를 누르면 그 구간만 다시 들어요.</p>
+    </section>
+
+    <!-- LESSON -->
+    <section class="slot" id="s-lesson" aria-label="레슨 화면">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow"><div class="h-title">레슨</div><button class="iconbtn" aria-label="검색"><i data-lucide="search"></i></button></div>
+          <div class="seg" role="tablist"><button class="on" role="tab" aria-selected="true">오늘 코스</button><button role="tab" aria-selected="false">발성 기초</button><button role="tab" aria-selected="false">곡 레슨</button></div>
+
+          <div class="coach">
+            <div class="avatar" aria-hidden="true">C</div>
+            <div class="bubble">어제 녹음에서 호흡이 아쉬웠어요. 오늘은 롱톤으로 숨을 길게 쓰는 감각부터 만들어 볼게요.</div>
+          </div>
+
+          <div class="ex done"><div class="num"><i data-lucide="check"></i></div><div class="meta"><b>립트릴 워밍업</b><span>3분 · 완료</span></div></div>
+          <div class="ex"><div class="num mono" style="font-size:13px;font-weight:700">2</div><div class="meta"><b>5도 스케일 · 아(a)</b><span>5분 · C3–G4 · 반음씩 상승</span></div><button class="iconbtn" aria-label="시작" style="background:var(--rec);color:var(--card)"><i data-lucide="play"></i></button></div>
+          <div class="ex"><div class="num mono" style="font-size:13px;font-weight:700">3</div><div class="meta"><b>후렴 구간 녹음</b><span>‘여름의 끝에서’ 1:18–1:32 · 키 -2</span></div><button class="iconbtn" aria-label="잠김" style="background:var(--card)"><i data-lucide="lock"></i></button></div>
+
+          <div class="card">
+            <div class="sec-t">스케일 미리보기</div>
+            <div class="kbd" id="kbd-lesson" aria-label="5도 스케일 C3, D3, E3, F3, G3"></div>
+            <div class="sub">피아노 가이드를 듣고 같은 음을 따라 불러요. 맞으면 건반이 채워져요.</div>
+          </div>
+
+          <div class="sec-t">발성 기초 <a href="#">전체</a></div>
+          <div class="song"><div class="cover" style="background:var(--paper)"><i data-lucide="wind"></i></div><div class="meta"><b>복식호흡 감각 익히기</b><span>6분 · 입문</span></div></div>
+          <div class="song"><div class="cover" style="background:var(--paper)"><i data-lucide="audio-waveform"></i></div><div class="meta"><b>믹스보이스 첫걸음</b><span>8분 · 중급</span></div></div>
+        </div>
+        <nav class="tabbar" aria-label="하단 탭">
+          <button class="tab"><i data-lucide="house"></i>홈</button>
+          <button class="tab on"><i data-lucide="graduation-cap"></i>레슨</button>
+          <button class="tab sing"><span class="k"><i data-lucide="mic"></i></span>노래방</button>
+          <button class="tab"><i data-lucide="audio-lines"></i>기록</button>
+          <button class="tab"><i data-lucide="user"></i>마이</button>
+        </nav>
+      </div>
+      <p class="slot-cap"><b>레슨</b>피드백에서 나온 약점이 그대로 오늘 코스가 돼요. 연습 → 녹음 → 피드백이 하나의 루프.</p>
+    </section>
+  </div>
+</main>
+
+<script src="wireframe.js"></script>
+</body>
+</html>

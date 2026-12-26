@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cue — 보컬 튜터링 앱 디자인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="../lucide.min.js"></script>
+<link rel="stylesheet" href="../wireframe.css">
+</head>
+<body>
+<main class="page">
+<section class="slot" id="s-sing" aria-label="노래방 화면">
+      <div class="phone stage">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow">
+            <button class="iconbtn" aria-label="뒤로"><i data-lucide="chevron-down"></i></button>
+            <div style="text-align:center"><div style="font-weight:700;font-size:15px">여름의 끝에서</div><div class="sub">한서우 · MR</div></div>
+            <button class="iconbtn" aria-label="이어폰 설정"><i data-lucide="headphones"></i></button>
+          </div>
+
+          <div class="lane-wrap">
+            <canvas id="lane" aria-label="음정 가이드: 노란 막대는 목표 음, 빨간 선은 내 목소리"></canvas>
+            <div class="lane-hud"><span>목표 <span class="note" id="hud-note">E4</span></span><span id="hud-cents">±0 cent</span></div>
+          </div>
+
+          <div class="lyrics" aria-live="polite">
+            <div class="now" id="ly-now">…</div>
+            <div class="next" id="ly-next">…</div>
+          </div>
+
+          <div class="progress"><span id="t-cur">0:00</span><div class="bar"><i id="t-bar"></i></div><span>3:42</span></div>
+
+          <div class="ctrls">
+            <div class="ctrl"><label for="key-o">키</label><div class="stepper"><button aria-label="키 내리기" data-k="-1"><i data-lucide="minus"></i></button><output id="key-o">-2</output><button aria-label="키 올리기" data-k="1"><i data-lucide="plus"></i></button></div></div>
+            <div class="ctrl"><label for="tempo-o">템포</label><div class="stepper"><button aria-label="템포 내리기" data-t="-5"><i data-lucide="minus"></i></button><output id="tempo-o">100%</output><button aria-label="템포 올리기" data-t="5"><i data-lucide="plus"></i></button></div></div>
+            <div class="ctrl"><label for="mrv">MR 볼륨</label><input id="mrv" type="range" min="0" max="100" value="70" /></div>
+            <div class="ctrl" style="justify-content:center"><div class="toggle"><span id="gv-l">가이드 보컬</span><button class="sw" role="switch" aria-checked="true" aria-labelledby="gv-l" id="gv"></button></div></div>
+          </div>
+
+          <div class="rec-state" id="rec-state"><i></i><span id="rec-txt">대기 중 · 이어폰 연결됨</span><span class="meter" aria-hidden="true" id="meter"><span></span><span></span><span></span><span></span><span></span></span></div>
+
+          <div class="deck">
+            <div class="side"><button class="iconbtn" aria-label="처음부터"><i data-lucide="rotate-ccw"></i></button>처음부터</div>
+            <button class="recbtn" id="recbtn" aria-pressed="false" aria-label="녹음 시작"><i></i></button>
+            <div class="side"><button class="iconbtn" aria-label="구간 반복"><i data-lucide="repeat"></i></button>구간반복</div>
+          </div>
+        </div>
+      </div>
+      <p class="slot-cap"><b>노래방</b>빨간 버튼을 눌러보세요. 노란 막대(목표 음)를 빨간 선(내 목소리)이 따라가는 피치 레인이 이 앱의 얼굴이에요.</p>
+    </section>
+</main>
+
+<script src="../wireframe.js"></script>
+</body>
+</html>
