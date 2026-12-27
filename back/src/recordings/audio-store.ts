@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import {
   BadRequestException,
   Injectable,
@@ -19,7 +20,11 @@ export abstract class AudioStore {
 }
 @Injectable()
 export class LocalAudioStore extends AudioStore {
-  private root = resolve(process.env.AUDIO_DIR ?? 'data/recordings');
+  private readonly root: string;
+  constructor(config: ConfigService) {
+    super();
+    this.root = resolve(config.get<string>('AUDIO_DIR', 'data/recordings'));
+  }
   send(id: string, res: Response) {
     res.sendFile(this.path(id), { cacheControl: false });
   }
@@ -53,6 +58,7 @@ export class LocalAudioStore extends AudioStore {
 export async function inspectAudio(
   bytes: Buffer,
   durationMs: number,
+  ffprobePath: string,
 ): Promise<string> {
   const mp4 = bytes.toString('ascii', 4, 8) === 'ftyp';
   const webm =
@@ -65,7 +71,7 @@ export async function inspectAudio(
   // Scan packets incrementally: browser WebM files often omit a container duration.
   const mediaMs = await new Promise<number>((ok, fail) => {
     const child = spawn(
-      process.env.FFPROBE_PATH ?? 'ffprobe',
+      ffprobePath,
       [
         '-v',
         'error',

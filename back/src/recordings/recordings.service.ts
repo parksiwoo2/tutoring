@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import {
   BadRequestException,
   ConflictException,
@@ -40,6 +41,7 @@ function integer(
 @Injectable()
 export class RecordingsService implements OnApplicationBootstrap {
   constructor(
+    private readonly config: ConfigService,
     private db: DataSource,
     private user: UsersService,
     private files: AudioStore,
@@ -117,7 +119,11 @@ export class RecordingsService implements OnApplicationBootstrap {
     const recorded = new Date(time).toISOString(),
       duration = integer(body, 'durationMs', 1, 4 * 3600000),
       offset = integer(body, 'mrStartOffsetMs', 0, duration);
-    const mime = await inspectAudio(file.buffer, duration);
+    const mime = await inspectAudio(
+      file.buffer,
+      duration,
+      this.config.get<string>('FFPROBE_PATH', 'ffprobe'),
+    );
     const fingerprint = createHash('sha256')
       .update(
         JSON.stringify([

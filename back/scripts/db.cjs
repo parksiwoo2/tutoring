@@ -1,4 +1,5 @@
-require('dotenv/config');
+const { ConfigModule, ConfigService } = require('@nestjs/config');
+const { NestFactory } = require('@nestjs/core');
 const { DataSource, MigrationExecutor } = require('typeorm');
 const { readFile } = require('node:fs/promises');
 const { join } = require('node:path');
@@ -6,9 +7,24 @@ const { join } = require('node:path');
 async function main(command) {
   if (!['seed', 'migrate'].includes(command))
     throw new Error('Expected migrate or seed');
+  const context = await NestFactory.createApplicationContext(
+    await ConfigModule.forRoot(),
+    { logger: false },
+  );
+  try {
+    await runDatabaseCommand(
+      command,
+      context.get(ConfigService).get('DATABASE_URL'),
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+async function runDatabaseCommand(command, url) {
   const source = new DataSource({
     type: 'postgres',
-    url: process.env.DATABASE_URL,
+    url,
     migrations: [join(__dirname, 'migrations/*.cjs').replaceAll('\\', '/')],
   });
   await source.initialize();

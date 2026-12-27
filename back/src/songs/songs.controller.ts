@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { Controller, Get, Param, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { resolve } from 'node:path';
@@ -5,7 +6,10 @@ import { SongsService } from './songs.service';
 import { SongQueryDto } from './dto/song-query.dto';
 @Controller('api')
 export class SongsController {
-  constructor(private service: SongsService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private service: SongsService,
+  ) {}
   @Get('songs') list(@Query() query: SongQueryDto) {
     return this.service.list(query.q ?? '');
   }
@@ -19,8 +23,11 @@ export class SongsController {
   ) {
     const filename = await this.service.filename(song, version);
     res.set('Cache-Control', 'public, max-age=31536000, immutable');
-    res.sendFile(resolve(process.env.MR_DIR ?? 'media', filename), {
-      cacheControl: false,
-    });
+    res.sendFile(
+      resolve(this.config.get<string>('MR_DIR', 'media'), filename),
+      {
+        cacheControl: false,
+      },
+    );
   }
 }

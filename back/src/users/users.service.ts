@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import {
   Injectable,
   BadRequestException,
@@ -19,10 +20,13 @@ function pitch(value: unknown) {
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private users: Repository<User>) {}
+  constructor(
+    private readonly config: ConfigService,
+    @InjectRepository(User) private users: Repository<User>,
+  ) {}
   async id() {
-    const id = process.env.DEV_USER_ID;
-    if (!id || process.env.NODE_ENV === 'production')
+    const id = this.config.get<string>('DEV_USER_ID');
+    if (!id || this.config.get<string>('NODE_ENV') === 'production')
       throw new UnauthorizedException(
         '개발 사용자 설정 또는 인증이 필요합니다.',
       );
