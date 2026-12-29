@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cue — 보컬 튜터링 앱 디자인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="../lucide.min.js"></script>
+<link rel="stylesheet" href="../wireframe.css">
+</head>
+<body>
+<main class="page">
+<section class="slot" id="s-fb" aria-label="피드백 화면">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow">
+            <button class="iconbtn" aria-label="닫기"><i data-lucide="x"></i></button>
+            <div style="font-weight:700;font-size:15px">녹음 피드백</div>
+            <button class="iconbtn" aria-label="공유"><i data-lucide="share"></i></button>
+          </div>
+
+          <div class="score-row">
+            <div class="ring" aria-label="종합 82점">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--rec)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="47.5"/></svg>
+              <b>82<small>종합</small></b>
+            </div>
+            <div class="verdict">
+              <h3>음정은 안정적이에요. 후렴 고음 진입만 다듬으면 돼요.</h3>
+              <div class="delta">지난 녹음 대비 <b>+6</b></div>
+            </div>
+          </div>
+
+          <div class="metrics" aria-label="항목별 점수">
+            <div class="metric"><span>음정</span><div class="bar"><i style="width:88%"></i></div><span class="v">88</span></div>
+            <div class="metric"><span>박자</span><div class="bar"><i style="width:91%"></i></div><span class="v">91</span></div>
+            <div class="metric low"><span>호흡</span><div class="bar"><i style="width:64%"></i></div><span class="v">64</span></div>
+            <div class="metric"><span>발성 안정</span><div class="bar"><i style="width:79%"></i></div><span class="v">79</span></div>
+          </div>
+
+          <div class="chart">
+            <div class="sec-t" style="font-size:13px">음정 비교 <span class="sub mono">후렴 1:18–1:32</span></div>
+            <svg id="cmp" viewBox="0 0 300 110" preserveAspectRatio="none" role="img" aria-label="목표 음정과 내 음정 비교 그래프, 1분 24초 부근에서 음이 낮아짐"></svg>
+            <div class="legend"><span><i style="background:var(--gold)"></i>목표</span><span><i style="background:var(--ink)"></i>내 목소리</span><span><i style="background:var(--rec)"></i>벗어난 구간</span></div>
+          </div>
+
+          <div>
+            <div class="sec-t" style="margin-bottom:4px">코치 노트</div>
+            <div class="moment"><button class="ts" aria-label="1분 24초 구간 듣기"><i data-lucide="play"></i>1:24</button><div class="txt"><b>고음 진입이 반음 낮아요</b><q>멀어지는</q>의 ‘어’에서 E4를 D#4로 시작해요. 앞 음절에서 미리 입을 세로로 열어두세요.</div></div>
+            <div class="moment"><button class="ts" aria-label="2분 02초 구간 듣기"><i data-lucide="play"></i>2:02</button><div class="txt"><b>프레이즈 끝에서 숨이 모자라요</b><q>너를 불러</q> 뒤 음이 흔들려요. 2:00 쉼표에서 짧게 한 번 더 들이마셔요.</div></div>
+            <div class="moment"><button class="ts" aria-label="0분 41초 구간 듣기"><i data-lucide="play"></i>0:41</button><div class="txt"><b>벌스 표현 좋아요</b>여린 소리에서도 음정이 ±10cent 안에 머물렀어요.</div></div>
+          </div>
+
+          <div class="tip-card">
+            <div class="ic"><i data-lucide="wind"></i></div>
+            <div class="meta"><b>추천 연습 · 립트릴 롱톤</b><span>호흡 64점 보완 · 4분</span></div>
+            <button class="iconbtn" aria-label="연습 시작" style="background:var(--ink);color:var(--paper)"><i data-lucide="arrow-right"></i></button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn light"><i data-lucide="headphones"></i>내 녹음 듣기</button>
+            <button class="btn ink"><i data-lucide="mic"></i>다시 부르기</button>
+          </div>
+        </div>
+        <nav class="tabbar" aria-label="하단 탭">
+          <button class="tab"><i data-lucide="house"></i>홈</button>
+          <button class="tab"><i data-lucide="graduation-cap"></i>레슨</button>
+          <button class="tab sing"><span class="k"><i data-lucide="mic"></i></span>노래방</button>
+          <button class="tab on"><i data-lucide="audio-lines"></i>기록</button>
+          <button class="tab"><i data-lucide="user"></i>마이</button>
+        </nav>
+      </div>
+      <p class="slot-cap"><b>피드백</b>점수보다 ‘어디서, 왜, 어떻게’가 먼저. 타임스탬프를 누르면 그 구간만 다시 들어요.</p>
+    </section>
+</main>
+
+<script src="../wireframe.js"></script>
+</body>
+</html>

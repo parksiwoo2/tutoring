@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cue — 보컬 튜터링 앱 디자인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="../lucide.min.js"></script>
+<link rel="stylesheet" href="../wireframe.css">
+</head>
+<body>
+<main class="page">
+<section class="slot" id="s-home" aria-label="홈 화면">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow">
+            <div><div class="sub">12월 24일 목요일</div><div class="h-title">지윤님, 목 풀 시간이에요</div></div>
+            <button class="iconbtn" aria-label="알림"><i data-lucide="bell"></i></button>
+          </div>
+
+          <div class="hero-card">
+            <div class="tag">TODAY · 18분 코스</div>
+            <h3>고음에서 소리가 얇아지는 구간, 오늘은 믹스보이스로 잡아봐요</h3>
+            <div class="steps" aria-label="3단계 중 1단계 완료"><span class="d"></span><span></span><span></span></div>
+            <p>워밍업 → 스케일 연습 → ‘여름의 끝에서’ 후렴 녹음</p>
+            <button class="btn rec"><i data-lucide="play"></i>이어서 하기</button>
+          </div>
+
+          <div class="card">
+            <div class="sec-t">내 음역대 <a href="#">다시 측정</a></div>
+            <div class="kbd" id="kbd-home" aria-label="음역 A2에서 E4, 편한 음역 C3에서 C4"></div>
+            <div class="legend"><span><i style="background:var(--gold)"></i>낼 수 있는 음</span><span><i style="background:var(--rec)"></i>편하게 나는 음</span></div>
+          </div>
+
+          <div class="sec-t">최근 부른 곡 <a href="#">전체 보기</a></div>
+          <div class="song"><div class="cover" style="background:var(--gold)">SUM</div><div class="meta"><b>여름의 끝에서</b><span>한서우 · 키 -2 · 어제</span></div><span class="score-pill">82</span></div>
+          <div class="song"><div class="cover" style="background:var(--ink);color:var(--paper)">NGT</div><div class="meta"><b>밤의 정류장</b><span>오로라 밴드 · 원키 · 3일 전</span></div><span class="score-pill">74</span></div>
+          <div class="song"><div class="cover" style="background:var(--paper);border:1px solid var(--line)">RAN</div><div class="meta"><b>비가 오는 쪽으로</b><span>최다온 · 키 +1 · 지난주</span></div><span class="score-pill">69</span></div>
+        </div>
+        <nav class="tabbar" aria-label="하단 탭">
+          <button class="tab on"><i data-lucide="house"></i>홈</button>
+          <button class="tab"><i data-lucide="graduation-cap"></i>레슨</button>
+          <button class="tab sing"><span class="k"><i data-lucide="mic"></i></span>노래방</button>
+          <button class="tab"><i data-lucide="audio-lines"></i>기록</button>
+          <button class="tab"><i data-lucide="user"></i>마이</button>
+        </nav>
+      </div>
+      <p class="slot-cap"><b>홈</b>오늘의 코스 하나에 집중. 음역대는 건반으로 보여줘서 키 조절의 기준이 돼요.</p>
+    </section>
+</main>
+
+<script src="../wireframe.js"></script>
+</body>
+</html>

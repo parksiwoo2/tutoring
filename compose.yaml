@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cue
+      POSTGRES_PASSWORD: cue
+      POSTGRES_DB: cue
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - cue-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cue"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./back
+    environment:
+      DATABASE_URL: postgres://cue:cue@db:5432/cue
+      DEV_USER_ID: local-practice
+      AUDIO_DIR: /app/data/recordings
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    volumes:
+      - cue-audio:/app/data/recordings
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ./front
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+volumes:
+  cue-audio:
+  cue-db:

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cue — 보컬 튜터링 앱 디자인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="../lucide.min.js"></script>
+<link rel="stylesheet" href="../wireframe.css">
+</head>
+<body>
+<main class="page">
+<section class="slot" id="s-lesson" aria-label="레슨 화면">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span class="r"><i data-lucide="signal"></i><i data-lucide="wifi"></i><i data-lucide="battery-full"></i></span></div>
+        <div class="scr">
+          <div class="hrow"><div class="h-title">레슨</div><button class="iconbtn" aria-label="검색"><i data-lucide="search"></i></button></div>
+          <div class="seg" role="tablist"><button class="on" role="tab" aria-selected="true">오늘 코스</button><button role="tab" aria-selected="false">발성 기초</button><button role="tab" aria-selected="false">곡 레슨</button></div>
+
+          <div class="coach">
+            <div class="avatar" aria-hidden="true">C</div>
+            <div class="bubble">어제 녹음에서 호흡이 아쉬웠어요. 오늘은 롱톤으로 숨을 길게 쓰는 감각부터 만들어 볼게요.</div>
+          </div>
+
+          <div class="ex done"><div class="num"><i data-lucide="check"></i></div><div class="meta"><b>립트릴 워밍업</b><span>3분 · 완료</span></div></div>
+          <div class="ex"><div class="num mono" style="font-size:13px;font-weight:700">2</div><div class="meta"><b>5도 스케일 · 아(a)</b><span>5분 · C3–G4 · 반음씩 상승</span></div><button class="iconbtn" aria-label="시작" style="background:var(--rec);color:var(--card)"><i data-lucide="play"></i></button></div>
+          <div class="ex"><div class="num mono" style="font-size:13px;font-weight:700">3</div><div class="meta"><b>후렴 구간 녹음</b><span>‘여름의 끝에서’ 1:18–1:32 · 키 -2</span></div><button class="iconbtn" aria-label="잠김" style="background:var(--card)"><i data-lucide="lock"></i></button></div>
+
+          <div class="card">
+            <div class="sec-t">스케일 미리보기</div>
+            <div class="kbd" id="kbd-lesson" aria-label="5도 스케일 C3, D3, E3, F3, G3"></div>
+            <div class="sub">피아노 가이드를 듣고 같은 음을 따라 불러요. 맞으면 건반이 채워져요.</div>
+          </div>
+
+          <div class="sec-t">발성 기초 <a href="#">전체</a></div>
+          <div class="song"><div class="cover" style="background:var(--paper)"><i data-lucide="wind"></i></div><div class="meta"><b>복식호흡 감각 익히기</b><span>6분 · 입문</span></div></div>
+          <div class="song"><div class="cover" style="background:var(--paper)"><i data-lucide="audio-waveform"></i></div><div class="meta"><b>믹스보이스 첫걸음</b><span>8분 · 중급</span></div></div>
+        </div>
+        <nav class="tabbar" aria-label="하단 탭">
+          <button class="tab"><i data-lucide="house"></i>홈</button>
+          <button class="tab on"><i data-lucide="graduation-cap"></i>레슨</button>
+          <button class="tab sing"><span class="k"><i data-lucide="mic"></i></span>노래방</button>
+          <button class="tab"><i data-lucide="audio-lines"></i>기록</button>
+          <button class="tab"><i data-lucide="user"></i>마이</button>
+        </nav>
+      </div>
+      <p class="slot-cap"><b>레슨</b>피드백에서 나온 약점이 그대로 오늘 코스가 돼요. 연습 → 녹음 → 피드백이 하나의 루프.</p>
+    </section>
+</main>
+
+<script src="../wireframe.js"></script>
+</body>
+</html>
