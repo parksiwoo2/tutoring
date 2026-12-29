@@ -18,6 +18,7 @@ export class SongsService {
       .addSelect('s.title', 'title')
       .addSelect('s.artist', 'artist')
       .addSelect('t.durationMs', 'durationMs')
+      .addSelect('t.guideNotes', 'guideNotes')
       .addSelect('t.version', 'backingTrackVersion');
   }
   private view(s: { id: string; backingTrackVersion: string }) {

@@ -12,4 +12,6 @@ export class Track {
 
   @Column({ name: 'duration_ms', type: 'integer' })
   durationMs!: number;
+  @Column({ name: 'guide_notes', type: 'jsonb', nullable: true })
+  guideNotes!: { startMs: number; endMs: number; midi: number }[] | null;
 }

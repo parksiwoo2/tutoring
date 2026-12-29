@@ -22,6 +22,7 @@ import {
   type Song,
 } from './types'
 import { sync } from './sync'
+import Exercises from './Exercises'
 import Recorder from './Recorder'
 import Player from './Player'
 import Install from './Install'
@@ -123,6 +124,7 @@ function Studio({ owner }: { owner: string }) {
     }),
     [notice, setNotice] = useState(''),
     [connected, setConnected] = useState(navigator.onLine)
+  const [exercises, setExercises] = useState(false)
   const [query, setQuery] = useState(''),
     [selected, setSelected] = useState(''),
     [busy, setBusy] = useState(false),
@@ -403,66 +405,75 @@ function Studio({ owner }: { owner: string }) {
         {tab === 'practice' && (
           <>
             <h1>보컬 연습실</h1>
-            <fieldset disabled={busy}>
-              <label>
-                곡 검색
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="곡명 또는 아티스트"
-                />
-              </label>
-              <label>
-                곡 선택
-                <select
-                  value={song?.id ?? ''}
-                  onChange={(e) => setSelected(e.target.value)}
-                >
-                  {filtered.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title} · {s.artist}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {song && (
-                <button
-                  disabled={!!mr || !connected}
-                  onClick={() =>
-                    void act(async () => {
-                      const r = await fetch(mediaUrl(song.backingTrackUrl))
-                      if (!r.ok) throw Error('반주 다운로드 실패')
-                      const blob = await r.blob()
-                      if (!blob.size) throw Error('빈 반주 파일')
-                      await saveTrack(owner, song, blob)
-                      await readLocal()
-                    })
-                  }
-                >
-                  {mr ? '다운로드 완료' : '오프라인용 다운로드'}
-                </button>
-              )}
-            </fieldset>
-            {song && (mr || connected) ? (
-              <Recorder
-                key={trackKey(song)}
-                song={song}
-                backing={mr?.blob}
-                busy={setBusy}
-                save={async (t) => {
-                  await saveTake(owner, t)
-                  await readLocal()
-                  open(t.clientRecordingId)
-                  void synchronize()
-                }}
-              />
+            <button disabled={busy} onClick={() => setExercises(!exercises)}>
+              {exercises ? '곡 녹음으로' : '연습 과제 선택'}
+            </button>
+            {exercises ? (
+              <Exercises songs={songList} downloads={downloads} />
             ) : (
-              <p>
-                {connected
-                  ? '곡을 찾지 못했어요.'
-                  : '이 곡은 인터넷 연결 또는 미리 받은 반주가 필요해요.'}
-              </p>
+              <>
+                <fieldset disabled={busy}>
+                  <label>
+                    곡 검색
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="곡명 또는 아티스트"
+                    />
+                  </label>
+                  <label>
+                    곡 선택
+                    <select
+                      value={song?.id ?? ''}
+                      onChange={(e) => setSelected(e.target.value)}
+                    >
+                      {filtered.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title} · {s.artist}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {song && (
+                    <button
+                      disabled={!!mr || !connected}
+                      onClick={() =>
+                        void act(async () => {
+                          const r = await fetch(mediaUrl(song.backingTrackUrl))
+                          if (!r.ok) throw Error('반주 다운로드 실패')
+                          const blob = await r.blob()
+                          if (!blob.size) throw Error('빈 반주 파일')
+                          await saveTrack(owner, song, blob)
+                          await readLocal()
+                        })
+                      }
+                    >
+                      {mr ? '다운로드 완료' : '오프라인용 다운로드'}
+                    </button>
+                  )}
+                </fieldset>
+                {song && (mr || connected) ? (
+                  <Recorder
+                    key={trackKey(song)}
+                    song={song}
+                    backing={mr?.blob}
+                    busy={setBusy}
+                    save={async (t) => {
+                      await saveTake(owner, t)
+                      await readLocal()
+                      open(t.clientRecordingId)
+                      void synchronize()
+                    }}
+                  />
+                ) : (
+                  <p>
+                    {connected
+                      ? '곡을 찾지 못했어요.'
+                      : '이 곡은 인터넷 연결 또는 미리 받은 반주가 필요해요.'}
+                  </p>
+                )}
+              </>
             )}
           </>
         )}
