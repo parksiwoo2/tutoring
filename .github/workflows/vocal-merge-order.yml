@@ -1,0 +1,19 @@
+name: Vocal exercises merge order
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions:
+  pull-requests: read
+jobs:
+  prerequisite:
+    if: github.head_ref == 'feat/vocal-exercises'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify parent PR and target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.base_ref }}
+          REPO: ${{ github.repository }}
+        run: |
+          test "$TARGET" = main
+          gh api "repos/$REPO/pulls/1" --jq '.merged' | grep -qx true

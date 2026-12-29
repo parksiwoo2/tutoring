@@ -3,6 +3,7 @@ export type Evaluation =
   'not_requested' | 'queued' | 'processing' | 'completed' | 'failed'
 export type Upload = 'local' | 'uploading' | 'uploaded' | 'failed'
 export interface Song {
+  guideNotes?: { startMs: number; endMs: number; midi: number }[] | null
   id: string
   title: string
   artist: string
