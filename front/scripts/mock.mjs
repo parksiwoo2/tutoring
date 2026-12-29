@@ -29,13 +29,10 @@ try {
   await button('설정 저장').click()
   await button('C4 – F#5').waitFor()
   await button('레슨').click()
-  await button('악기').click()
-  await page.getByRole('button', { name: /한 음으로 박 맞추기/ }).click()
+  await page.getByRole('button', { name: /네 박 허밍/ }).click()
   await button('완료 표시').click()
   await button('완료 취소').waitFor()
   await button('연습').click()
-  await page.getByLabel('연습 모드').selectOption('instrument')
-  await page.getByLabel('악기명').fill('피아노')
   await button('● 녹음 시작').click()
   await button('■ 녹음 종료').waitFor()
   await page.waitForTimeout(700)
@@ -43,10 +40,10 @@ try {
   await button('기기에 저장').click()
   await page.getByText('업로드 완료', { exact: true }).waitFor()
   await button('기록').click()
-  await page.getByRole('button', { name: /피아노/ }).waitFor()
+  await page.getByRole('button', { name: /네 박자 클릭 연습/ }).waitFor()
   assert.equal(apiRequests.length, 0)
   console.log(
-    'PASS: settings, lesson completion, instrument recording, IndexedDB, zero API requests',
+    'PASS: settings, lesson completion, vocal recording, IndexedDB, zero API requests',
   )
 } finally {
   await browser.close()

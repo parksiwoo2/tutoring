@@ -18,7 +18,6 @@ import {
   type Home,
   type Lesson,
   type LocalTake,
-  type Mode,
   type RemoteTake,
   type Song,
 } from './types'
@@ -124,15 +123,12 @@ function Studio({ owner }: { owner: string }) {
     }),
     [notice, setNotice] = useState(''),
     [connected, setConnected] = useState(navigator.onLine)
-  const [mode, setMode] = useState<Mode>('vocal'),
-    [instrument, setInstrument] = useState(''),
-    [query, setQuery] = useState(''),
+  const [query, setQuery] = useState(''),
     [selected, setSelected] = useState(''),
     [busy, setBusy] = useState(false),
     [current, setCurrent] = useState(''),
     [detail, setDetail] = useState<RemoteTake | null>(null),
     [lesson, setLesson] = useState<Lesson | null>(null),
-    [lessonMode, setLessonMode] = useState<Mode>('vocal'),
     [settings, setSettings] = useState(false)
   const live = useRef(true)
   const readLocal = useCallback(async () => {
@@ -406,27 +402,8 @@ function Studio({ owner }: { owner: string }) {
         )}
         {tab === 'practice' && (
           <>
-            <h1>연습실</h1>
+            <h1>보컬 연습실</h1>
             <fieldset disabled={busy}>
-              <label>
-                연습 모드
-                <select
-                  value={mode}
-                  onChange={(e) => setMode(e.target.value as Mode)}
-                >
-                  <option value="vocal">보컬</option>
-                  <option value="instrument">악기</option>
-                </select>
-              </label>
-              {mode === 'instrument' && (
-                <label>
-                  악기명
-                  <input
-                    value={instrument}
-                    onChange={(e) => setInstrument(e.target.value)}
-                  />
-                </label>
-              )}
               <label>
                 곡 검색
                 <input
@@ -472,8 +449,6 @@ function Studio({ owner }: { owner: string }) {
                 key={trackKey(song)}
                 song={song}
                 backing={mr?.blob}
-                mode={mode}
-                instrument={instrument.trim()}
                 busy={setBusy}
                 save={async (t) => {
                   await saveTake(owner, t)
@@ -568,22 +543,8 @@ function Studio({ owner }: { owner: string }) {
         {tab === 'lessons' && (
           <>
             <h1>레슨</h1>
-            <div className="tabs">
-              {(['vocal', 'instrument'] as const).map((m) => (
-                <button
-                  key={m}
-                  aria-pressed={lessonMode === m}
-                  onClick={() => {
-                    setLessonMode(m)
-                    setLesson(null)
-                  }}
-                >
-                  {m === 'vocal' ? '보컬' : '악기'}
-                </button>
-              ))}
-            </div>
             {data.lessons
-              .filter((l) => l.mode === lessonMode)
+              .filter((l) => l.mode === 'vocal')
               .map((l) => (
                 <button
                   className="list"

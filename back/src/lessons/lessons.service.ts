@@ -21,6 +21,7 @@ export class LessonsService {
       .leftJoin(Completion, 'c', 'c.lessonId=l.id AND c.userId=:user', {
         user: await this.user.id(),
       })
+      .where("l.mode='vocal'")
       .select('l.id', 'id')
       .addSelect('l.title', 'title')
       .addSelect('l.mode', 'mode')
@@ -31,7 +32,7 @@ export class LessonsService {
   async list(mode?: string) {
     const q = await this.catalog();
     if (mode !== undefined) {
-      if (!['vocal', 'instrument'].includes(mode))
+      if (mode !== 'vocal')
         throw new BadRequestException('연습 모드를 확인하세요.');
       q.where('l.mode=:mode', { mode });
     }
@@ -45,7 +46,7 @@ export class LessonsService {
     )
       .addSelect('l.description', 'description')
       .addSelect('l.steps', 'steps')
-      .where('l.id=:id', { id })
+      .andWhere('l.id=:id', { id })
       .getRawOne<Record<string, unknown>>();
     if (!l) throw new NotFoundException();
     return l;
@@ -53,7 +54,7 @@ export class LessonsService {
   async completion(lessonId: string, completed: boolean) {
     if (typeof completed !== 'boolean') throw new BadRequestException();
     const userId = await this.user.id();
-    if (!(await this.lessons.existsBy({ id: lessonId })))
+    if (!(await this.lessons.existsBy({ id: lessonId, mode: 'vocal' })))
       throw new NotFoundException();
     await this.completions.upsert({ lessonId, userId, completed }, [
       'lessonId',

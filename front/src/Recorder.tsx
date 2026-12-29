@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { clock, message, type Song, type Mode, type LocalTake } from './types'
+import { clock, message, type Song, type LocalTake } from './types'
 import { mediaUrl } from './api'
 import Player from './Player'
 
 interface Props {
   song: Song
   backing?: Blob
-  mode: Mode
-  instrument: string
   save: (t: LocalTake) => Promise<void>
   busy: (b: boolean) => void
 }
@@ -45,14 +43,7 @@ function friendly(e: unknown) {
       ? '마이크 장치를 찾지 못했어요.'
       : message(e)
 }
-export default function Recorder({
-  song,
-  backing,
-  mode,
-  instrument,
-  save,
-  busy,
-}: Props) {
+export default function Recorder({ song, backing, save, busy }: Props) {
   const [phase, setPhase] = useState('준비'),
     [error, setError] = useState(''),
     [elapsed, setElapsed] = useState(0),
@@ -200,8 +191,8 @@ export default function Recorder({
           clientRecordingId: crypto.randomUUID(),
           durationMs: duration,
           mrStartOffsetMs: Math.min(duration, s.offset),
-          mode,
-          instrumentName: mode === 'instrument' ? instrument : null,
+          mode: 'vocal',
+          instrumentName: null,
           recordedAt: s.date,
           upload: 'local',
         })
@@ -305,11 +296,7 @@ export default function Recorder({
         마이크 입력 <meter min="0" max="100" value={level} />
       </label>
       {phase === '준비' ? (
-        <button
-          className="record"
-          disabled={mode === 'instrument' && !instrument.trim()}
-          onClick={() => void start()}
-        >
+        <button className="record" onClick={() => void start()}>
           ● 녹음 시작
         </button>
       ) : !draft ? (

@@ -46,19 +46,6 @@ const lessons: Lesson[] = [
       '숨을 고르고 반복하세요.',
     ],
   },
-  {
-    id: 'pulse',
-    title: '한 음으로 박 맞추기',
-    mode: 'instrument',
-    level: '입문',
-    estimatedMinutes: 4,
-    completed: false,
-    steps: [
-      '편안한 음을 선택하세요.',
-      '클릭과 함께 연주하세요.',
-      '녹음을 들어보세요.',
-    ],
-  },
 ]
 async function simulated(path: string, init: RequestInit) {
   if (path === '/me') return { id: mockUser }

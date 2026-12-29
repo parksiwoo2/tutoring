@@ -104,10 +104,8 @@ export class RecordingsService implements OnApplicationBootstrap {
       song = value(body, 'songId'),
       version = value(body, 'backingTrackVersion'),
       mode = value(body, 'mode');
-    if (!['vocal', 'instrument'].includes(mode))
-      throw new BadRequestException('연습 모드 오류');
-    const instrument =
-      mode === 'instrument' ? value(body, 'instrumentName') : null;
+    if (mode !== 'vocal') throw new BadRequestException('연습 모드 오류');
+    const instrument = null;
     const time = value(body, 'recordedAt');
     if (
       !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(
